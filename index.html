@@ -1,1 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Live Location</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            padding: 20px;
+            background: #eaf4ff;
+        }
+
+        button {
+            background: blue;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+
+        #map {
+            height: 350px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        p {
+            font-size: 16px;
+        }
+    </style>
+
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+
+    <h2>Van Tracking App</h2>
+
+    <button onclick="getLocation()">
+        Find My Location
+    </button>
+
+    <p id="status">Location not found</p>
+    <p id="latitude">Latitude: --</p>
+    <p id="longitude">Longitude: --</p>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        var map = L.map('map').setView([30.15, 71.5], 6);
+
+        L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                attribution: 'OpenStreetMap'
+            }
+        ).addTo(map);
+
+        var marker;
+
+        function getLocation() {
+
+            if (!navigator.geolocation) {
+                document.getElementById("status").innerHTML =
+                    "Location is not supported";
+                return;
+            }
+
+            document.getElementById("status").innerHTML =
+                "Finding location...";
+
+            navigator.geolocation.getCurrentPosition(
+
+                function(position) {
+
+                    var lat = position.coords.latitude;
+                    var lon = position.coords.longitude;
+
+                    document.getElementById("status").innerHTML =
+                        "Location found!";
+
+                    document.getElementById("latitude").innerHTML =
+                        "Latitude: " + lat;
+
+                    document.getElementById("longitude").innerHTML =
+                        "Longitude: " + lon;
+
+                    map.setView([lat, lon], 16);
+
+                    if (marker) {
+                        map.removeLayer(marker);
+                    }
+
+                    marker = L.marker([lat, lon])
+                        .addTo(map)
+                        .bindPopup("My Current Location")
+                        .openPopup();
+                },
+
+                function(error) {
+                    document.getElementById("status").innerHTML =
+                        "Error: " + error.message;
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000
+                }
+            );
+        }
+    </script>
+
+</body>
+</html>
 
